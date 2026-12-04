@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal LEX USACH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* Normativa gráfica USACH (Manual de Normas Gráficas): colores institucionales Pantone 432 C (#394049) y 716 C (#E77500),
+   complementarios 279 C (#498BCA) y 3272 C (#00A499); títulos en Bebas Neue (alternativa web de Bebas Neue Pro),
+   texto en Nunito Sans; contraste WCAG AA. Sin sombras ni degradados. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191d);--ink:light-dark(#1d2126,#eceef0);--mut:light-dark(#555c64,#aab1b8);--line:light-dark(#dde0e4,#2c3238);--soft:light-dark(#f3f4f6,#1e2328);--teal:#394049;--teal2:light-dark(#394049,#8fbbe3);--acc:#E77500;--acc-ink:#1d1206;--blue:#498BCA;--verde:#00A499;--bar:light-dark(#b9bec5,#4a525c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:light-dark(#2f6da8,#8fbbe3)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.top{background:var(--teal);color:#fff;border-top:6px solid var(--acc)}
+.inst{font:800 13px/1.2 "Nunito Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f4b36b;margin:0 0 6px}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px 24px;flex-wrap:wrap}
+.syncbox{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.sync{display:inline-flex;align-items:center;gap:12px;background:var(--acc);color:var(--acc-ink);border:0;border-radius:999px;padding:10px 22px 10px 12px;font:800 17px/1.1 "Nunito Sans",system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .15s}
+.sync:hover{transform:translateY(-1px);background:#f08a1f}
+.sync:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sync i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#394049;color:#fff}
+.sync svg{width:24px;height:24px}
+.sync small{display:block;font-weight:500;font-size:12px;opacity:.9;margin-top:2px}
+.sync span{text-align:left}
+.sync.run{cursor:progress;opacity:.95}.sync.run svg{animation:giro 1s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sync.run svg{animation:none}}
+#syncmsg{font-size:13px;color:#e3e6e9;max-width:300px;text-align:right;min-height:1.2em}
+@media (max-width:700px){.syncbox{align-items:flex-start}#syncmsg{text-align:left}}
+.top h1{font:400 clamp(40px,5.6vw,64px)/1  "Bebas Neue","Arial Narrow",sans-serif;letter-spacing:.02em;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0 0 22px;max-width:64ch;color:#e3e6e9}
+.top a{color:#fff}
+.sbox{display:flex;gap:10px;flex-wrap:wrap}
+.sbox input{flex:1 1 320px;font:17px "Nunito Sans",sans-serif;padding:14px 16px;border-radius:10px;border:2px solid transparent;background:#fff;color:#14181a;min-height:54px}
+.sbox input:focus{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:14px;color:#d3d7db;margin-top:10px}
+.strip{background:var(--soft);border-bottom:1px solid var(--line)}
+.striphead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.striphead h2{font:400 26px/1.2 "Bebas Neue","Arial Narrow",sans-serif;margin:0}
+.striphead span{color:var(--mut);font-size:14px}
+.years{display:flex;align-items:flex-end;gap:2px;height:150px;overflow-x:auto;padding-bottom:4px}
+.yr{flex:1 0 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;background:none;border:0;padding:0;cursor:pointer;color:var(--mut);font:12px "Nunito Sans",sans-serif}
+.yr i{display:block;width:100%;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}
+.yr:hover i{background:var(--blue)}
+.yr[aria-pressed=true] i{background:var(--acc)}
+.yr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.yr b{font-weight:500;writing-mode:vertical-rl;transform:rotate(180deg);margin-top:4px;height:30px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+select,.btn{font:16px "Nunito Sans",sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+select:focus-visible,.btn:focus-visible,.act:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.count{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.count h2{font:400 30px/1.2 "Bebas Neue","Arial Narrow",sans-serif;margin:0}
+.count span{color:var(--mut);font-size:14px}
+.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.num{font:400 30px/1.1 "Bebas Neue","Arial Narrow",sans-serif;white-space:nowrap}
+.meta{font-size:14px;color:var(--mut);white-space:nowrap}
+.chip.caido{background:light-dark(#fdecec,#3a1414);color:light-dark(#a12b2b,#ff9b9b);border-color:light-dark(#f0b9b9,#6b2a2a);margin-left:4px}
+.act.caido{opacity:.75;text-decoration:line-through}
+.chip.dpc{background:light-dark(#fff3e6,#3a2410);color:light-dark(#9a4a00,#ffb26b);border-color:light-dark(#f3c999,#6b4318);margin-left:4px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin-bottom:4px}
+.mat{margin:0;max-width:75ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.act{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--bg);cursor:pointer;white-space:nowrap}
+.act.pdf{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.act:hover{border-color:var(--acc)}
+mark{background:light-dark(#ffe2c4,#5a3410);color:inherit;border-radius:2px}
+.more{display:flex;justify-content:center;padding:24px 0}
+.empty{padding:40px 0;color:var(--mut)}
+.foot{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.foot p{margin:4px 0;max-width:90ch}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:8px;font-weight:800;text-decoration:none}
+.skip:focus{top:12px}
+.menu{position:relative}
+.menu>summary{list-style:none;display:inline-flex;align-items:center;gap:6px}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:4px}
+.menu[open]>summary{border-color:var(--acc)}
+.menu-list{position:absolute;z-index:10;top:calc(100% + 6px);left:0;min-width:250px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column}
+.menu-list button{all:unset;cursor:pointer;padding:10px 12px;border-radius:6px;font-weight:600;min-height:24px}
+.menu-list button small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.menu-list button:hover,.menu-list button:focus-visible{background:var(--soft);outline:2px solid var(--acc);outline-offset:-2px}
+.activos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px;align-items:center}
+.activos:empty{display:none}
+.activos .lbl{font-size:13px;color:var(--mut);font-weight:700}
+.fa{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 6px 2px 12px;border-radius:99px;border:1px solid var(--line);background:var(--soft);font:600 14px "Nunito Sans",sans-serif;color:var(--ink);cursor:pointer}
+.fa b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:800}
+.fa:hover b,.fa:focus-visible b{background:var(--acc);color:var(--acc-ink)}
+.fa:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.linkbtn{all:unset;cursor:pointer;font-size:14px;font-weight:700;color:light-dark(#2f6da8,#8fbbe3);text-decoration:underline;padding:4px}
+.linkbtn:focus-visible{outline:3px solid var(--acc)}
+.ayuda{font-size:14px;color:#d3d7db;margin-top:10px}
+.ayuda kbd{font:700 12px "Nunito Sans",sans-serif;border:1px solid #8a9199;border-radius:4px;padding:0 5px;color:#fff}
+.totop{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;text-decoration:none;font-size:22px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s;border:2px solid #fff}
+.totop.on{opacity:1;pointer-events:auto}
+.totop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tema{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tema select{min-height:36px;padding:4px 8px}
+@media print{.top .syncbox,.sbox,.ayuda,.strip,.filters,.temas,.more,.totop,.foot .tema,.acts button,.skip,.activos button{display:none!important}
+ .top{background:none;color:#000;border:0}.top h1,.top p,.inst{color:#000}.it{break-inside:avoid;grid-template-columns:110px 1fr}.acts a{border:0;padding:0;min-height:0;color:#000;text-decoration:underline}.act.pdf{background:none}body{font-size:12px}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.load{padding:40px 0;color:var(--mut)}
+.temas{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:22px;background:var(--bg)}
+.temas summary{cursor:pointer;font:400 24px/1.3 "Bebas Neue","Arial Narrow",sans-serif;min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.temas summary small{font:500 14px "Nunito Sans",sans-serif;color:var(--mut)}
+.leyenda{font-size:14px;color:var(--mut);margin:6px 0 12px;max-width:80ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip2{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:500 15px "Nunito Sans",sans-serif;cursor:pointer;text-align:left}
+.chip2 .k{font-size:13px;color:var(--mut)}
+.chip2 .s{font-weight:700;width:1.1em;text-align:center}
+.chip2[data-s=inc]{background:light-dark(#394049,#8fbbe3);border-color:light-dark(#394049,#8fbbe3);color:light-dark(#fff,#16191d)}
+.chip2[data-s=inc] .k{color:inherit}
+.chip2[data-s=exc]{background:light-dark(#fde8e6,#3d1714);border-color:light-dark(#c8382b,#ff8a7a);color:light-dark(#8a1f16,#ffb4a8);text-decoration:line-through}
+.chip2[data-s=exc] .k{color:inherit}
+.chip2:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink);min-height:44px}
+.filters label.tog{flex-direction:row;align-items:center;color:var(--ink);font-size:15px}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.chip2 .s:empty{display:none}
+.tags{font-size:13px;color:var(--mut);margin-top:6px}
+.novig{display:inline-block;font-size:13px;font-weight:700;color:light-dark(#8a1f16,#ffb4a8);margin-left:6px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:700px){.it{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}.yr b{display:none}.years{height:110px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#resultados">Ir a los resultados</a>
+<header class="top band"><div class="wrap">
+<div class="toprow"><div><p class="inst">Universidad de Santiago de Chile</p><h1>Normativa interna USACH</h1></div>
+<div class="syncbox"><button class="sync" id="sync" type="button" title="Lee la carpeta Drive del DPC e incorpora al portal los documentos nuevos"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></i><span>Actualizar<small>Leer archivos del Drive</small></span></button>
+<div id="syncmsg" role="status" aria-live="polite"></div></div></div>
+<p>Índice del repositorio LEX de Contraloría Universitaria: resoluciones, decretos y circulares con su número, fecha, materia y enlace al documento. Fuente: <a href="https://documentos.contraloria.usach.cl/publics/normativa_interna.php">buscador oficial LEX</a>.</p>
+<form class="sbox" id="f" role="search">
+<label for="q" style="position:absolute;left:-9999px">Buscar en la normativa</label>
+<input id="q" type="search" autocomplete="off" placeholder="Busca por materia o número: «compras», «delegación», «426/2025»">
+</form>
+<div class="ayuda">Escribe varias palabras para afinar; acentos y mayúsculas no importan. Para un documento puntual escribe número y año, por ejemplo «426/2025». Atajo: <kbd>/</kbd> para buscar, <kbd>Esc</kbd> para borrar.</div>
+</div></header>
+
+<section class="strip band" aria-label="Documentos por año"><div class="wrap">
+<div class="striphead"><h2>Documentos por año</h2><span id="ylabel">Toca un año para filtrar; vuelve a tocarlo para quitarlo.</span></div>
+<div class="years" id="years"></div>
+</div></section>
+
+<main class="band"><div class="wrap">
+<div class="filters">
+<label for="fy1">Desde<select id="fy1"></select></label>
+<label for="fy2">Hasta<select id="fy2"></select></label>
+<label for="ft">Tipo<select id="ft"><option value="">Todos</option><option value="RES">Resoluciones</option><option value="DEC">Decretos</option><option value="CIR">Circulares</option><option value="LEY">Leyes</option><option value="DFL">DFL</option></select></label>
+<label for="fc">Capítulo oficial LEX<select id="fc"><option value="">Todos</option></select></label>
+<label for="fs">Fuente<select id="fs"><option value="">Todas</option><option value="lex">Buscador LEX (Contraloría)</option><option value="dpc">Fuente complementaria</option></select></label>
+<label for="fo">Orden<select id="fo"><option value="f">Más recientes primero</option><option value="fa">Más antiguos primero</option><option value="n">Por número</option></select></label>
+<label class="tog" for="fv"><input type="checkbox" id="fv"> Solo marcados «vigente» en la ficha</label>
+<label class="tog" for="fk"><input type="checkbox" id="fk"> Solo links caídos</label>
+<button class="btn" id="reset" type="button">Limpiar filtros</button>
+<details class="menu" id="exp"><summary class="btn">Exportar</summary>
+<div class="menu-list" role="group" aria-label="Exportar resultados">
+<button type="button" id="xlsx">Descargar Excel (.xlsx)<small>Los resultados filtrados, con enlaces</small></button>
+<button type="button" id="copycsv">Copiar como tabla<small>Para pegar en Excel o Sheets</small></button>
+<button type="button" id="share">Copiar enlace a esta búsqueda<small>Comparte los mismos filtros</small></button>
+<button type="button" id="print">Imprimir resultados<small>Hasta 500 documentos</small></button>
+</div></details>
+</div>
+<details class="temas" id="temas" open>
+<summary>Filtrar por temas <small id="tsum">Ningún tema marcado</small></summary>
+<p class="leyenda">Toca un tema una vez para <strong>incluirlo</strong> (✓), otra vez para <strong>excluirlo</strong> (✕) y una tercera para dejarlo neutro. Si incluyes varios, se muestran los documentos de cualquiera de ellos. Los excluidos siempre quedan fuera. Los temas se asignan por palabras clave del resumen y son orientativos.</p>
+<div class="chips" id="chips"></div>
+<div class="presets">
+<button class="btn" type="button" id="p1">Excluir títulos, becas y sumarios</button>
+<button class="btn" type="button" id="p2">Solo normativa general</button>
+<button class="btn" type="button" id="p0">Quitar temas</button>
+</div>
+</details>
+<div class="count" id="resultados" tabindex="-1"><h2 id="cnt" aria-live="polite">Cargando índice…</h2><span id="upd"></span></div>
+<div class="activos" id="activos"></div>
+<ol class="list" id="list"></ol>
+<div class="more"><button class="btn" id="more" type="button" hidden>Mostrar 25 más</button></div>
+</div></main>
+
+<footer class="foot band"><div class="wrap">
+<p>Datos tomados del buscador público LEX de Contraloría Universitaria USACH. Este portal solo reúne metadatos y enlaces; ante cualquier diferencia prevalece el documento oficial.</p>
+<p>«Abrir PDF» lleva al archivo enlazado en la ficha oficial; «Ver ficha» abre ese registro. Los documentos marcados «Fuente complementaria» provienen del archivo documental del Departamento de Promoción del Cumplimiento, alojado en Google Drive; si además figuran en LEX, el botón «Fuente complementaria» abre esa copia. La fuente complementaria se revisa automáticamente cada hora; el botón «Actualizar» fuerza la lectura inmediata del Drive y el portal incorpora lo nuevo sin recargar la página. Algunos documentos antiguos no tienen PDF publicado y la ficha indica pedir copia a Archivo Central. La etiqueta «Link caído en portal» marca los PDF que el servidor de LEX responde como «Not Found»; se revisan todos los días y la etiqueta desaparece sola cuando el enlace vuelve a funcionar.</p>
+<p>«Vigente», «Capítulo» y «Materia oficial» provienen de la ficha y del buscador oficial (algunas fichas no informan vigencia, lo que no significa que estén derogadas); los temas son una clasificación orientativa por palabras clave. El índice LEX se actualiza automáticamente cada día.</p>
+<p>Universidad de Santiago de Chile · Departamento de Promoción del Cumplimiento.</p>
+<label class="tema" for="tema">Apariencia <select id="tema"><option value="">Automática</option><option value="light">Clara</option><option value="dark">Oscura</option></select></label>
+<a href="#" class="totop" id="totop" aria-label="Volver arriba">↑</a>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const FICHA="https://documentos.contraloria.usach.cl/publics/normativa_interna.php?";
+const FILES="https://documentos.contraloria.usach.cl/files/";
+const TN={RES:"Resolución",DEC:"Decreto",CIR:"Circular",LEY:"Ley",DFL:"DFL"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const fdate=f=>!f?"sin fecha":f.length===4?"año "+f:f.slice(8,10)+"-"+f.slice(5,7)+"-"+f.slice(0,4);
+let D=[],shown=25,cur=[];
+const st={q:"",y1:"",y2:"",t:"",o:"f",c:"",v:false,k:false,cat:{},f:""};
+let META={categorias:[],capitulos:[]};
+
+function filt(){
+  const raw=st.q.trim();
+  const m=raw.match(/^(\d+)\s*[\/-]\s*(\d{4})$/);
+  const words=m?[]:norm(raw).split(/\s+/).filter(Boolean);
+  const inc=[],exc=[];
+  for(const k in st.cat){if(st.cat[k]==="inc")inc.push(+k);if(st.cat[k]==="exc")exc.push(+k)}
+  let r=D.filter(d=>{
+    if(st.t&&d.t!==st.t)return false;
+    if((st.y1||st.y2)&&!d.y)return false;
+    if(st.y1&&d.y<st.y1)return false;
+    if(st.y2&&d.y>st.y2)return false;
+    if(st.v&&d.v!==1)return false;
+    if(st.k&&!d.k)return false;
+    if(st.f==="dpc"&&!d.o&&!d.c)return false;
+    if(st.f==="lex"&&d.o)return false;
+    if(st.c!==""&&!d.cap.includes(+st.c))return false;
+    if(exc.length&&d.cat.some(i=>exc.includes(i)))return false;
+    if(inc.length&&!d.cat.some(i=>inc.includes(i)))return false;
+    if(m)return String(d.n)===m[1]&&d.y===m[2];
+    return words.every(w=>d.s.includes(w));
+  });
+  if(st.o==="fa")r=r.slice().reverse();
+  if(st.o==="n")r=r.slice().sort((a,b)=>(b.y||"").localeCompare(a.y||"")||(+a.n-+b.n));
+  return {r,words};
+}
+function hl(text,words){
+  let h=esc(text);
+  if(!words.length)return h;
+  const n=norm(text);let marks=[];
+  words.forEach(w=>{let i=0;while((i=n.indexOf(w,i))>-1){marks.push([i,i+w.length]);i+=w.length}});
+  if(!marks.length)return h;
+  marks.sort((a,b)=>a[0]-b[0]);
+  let out="",p=0;
+  marks.forEach(([a,b])=>{if(a<p)return;out+=esc(text.slice(p,a))+"<mark>"+esc(text.slice(a,b))+"</mark>";p=b});
+  return out+esc(text.slice(p));
+}
+function row(d,words){
+  const cita=`${TN[d.t]||d.t} N° ${d.n}${d.f?", de "+(d.f.length===4?d.f:fdate(d.f)):""}`;
+  const url=d.p&&/^https?:/.test(d.p)?d.p:FILES+d.p;
+  const pdf=d.p?(d.k?`<a class="act caido" href="${esc(url)}" target="_blank" rel="noopener" title="El servidor de LEX responde «Not Found» para este PDF">Abrir PDF</a>`:`<a class="act pdf" href="${esc(url)}" target="_blank" rel="noopener">Abrir PDF</a>`):"";
+  const nota=d.ac?`<div class="meta" style="white-space:normal">PDF no publicado: se solicita copia a Archivo Central.</div>`:"";
+  const cp=d.c?`<a class="act pdf" href="${esc(d.c)}" target="_blank" rel="noopener">Fuente complementaria</a>`:"";
+  const fi=d.q?`<a class="act" href="${esc(FICHA+d.q)}" target="_blank" rel="noopener">Ver ficha</a>`:"";
+  return `<li class="it"><div><div class="chip">${esc(d.t)}</div>${d.o||d.c?'<div class="chip dpc">Fuente complementaria</div>':""}${d.k?'<div class="chip caido" title="El servidor de LEX responde «Not Found» para este PDF">Link caído en portal</div>':""}<div class="num">${esc(d.n)}${d.y?"/"+esc(d.y):""}</div><div class="meta">${esc(fdate(d.f))}${d.v===0?'<span class="novig">No vigente</span>':""}</div></div>
+  <div><p class="mat">${hl(d.r,words)}</p>${nota}<div class="tags">${esc(d.cat.map(i=>META.categorias[i]).join(" · "))}${d.cap.length?" · Capítulo: "+esc(d.cap.map(i=>META.capitulos[i]).join(", ")):""}${d.m?" · Materia oficial: "+esc(d.m.toLowerCase()):""}</div></div>
+  <div class="acts">${pdf}${cp}${fi}<button class="act" type="button" data-c="${esc(cita)}">Copiar cita</button></div></li>`;
+}
+function render(){
+  const {r,words}=filt();cur=r;
+  const ry=st.y1&&st.y1===st.y2?"de "+st.y1:st.y1&&st.y2?"de "+st.y1+" a "+st.y2:st.y1?"desde "+st.y1:st.y2?"hasta "+st.y2:"";
+  const ctx=[st.t?(TN[st.t]||st.t).toLowerCase()+"s":"",ry].filter(Boolean).join(" ");
+  $("cnt").textContent=r.length.toLocaleString("es-CL")+(r.length===1?" documento":" documentos")+(ctx?" ("+ctx+")":"");
+  $("list").innerHTML=r.length?r.slice(0,shown).map(d=>row(d,words)).join(""):`<li class="empty">No hay documentos con esos criterios. Prueba con menos palabras o quita alguno de los filtros activos.</li>`;
+  $("more").hidden=r.length<=shown;
+  $("more").textContent="Mostrar 25 más ("+(r.length-Math.min(shown,r.length)).toLocaleString("es-CL")+" restantes)";
+  document.querySelectorAll(".yr").forEach(b=>{const y=b.dataset.y;b.setAttribute("aria-pressed",(st.y1||st.y2)&&(!st.y1||y>=st.y1)&&(!st.y2||y<=st.y2)?"true":"false")});
+  $("fy1").value=st.y1;$("fy2").value=st.y2;
+  activos();urlGuardar();
+  document.querySelectorAll(".chip2").forEach(b=>{const s=st.cat[b.dataset.i]||"";b.dataset.s=s;b.querySelector(".s").textContent=s==="inc"?"✓":s==="exc"?"✕":"";b.setAttribute("aria-label",META.categorias[b.dataset.i]+": "+(s==="inc"?"incluido":s==="exc"?"excluido":"neutro"))});
+  const ni=Object.values(st.cat).filter(x=>x==="inc").length,ne=Object.values(st.cat).filter(x=>x==="exc").length;
+  $("tsum").textContent=ni||ne?[ni?ni+" incluido"+(ni>1?"s":""):"",ne?ne+" excluido"+(ne>1?"s":""):""].filter(Boolean).join(" · "):"Ningún tema marcado";
+  try{localStorage.setItem("lex-f2",JSON.stringify({t:st.t,o:st.o,c:st.c,v:st.v,cat:st.cat}))}catch(e){}
+}
+function years(){
+  const c={};D.forEach(d=>{if(d.y)c[d.y]=(c[d.y]||0)+1});
+  const ys=Object.keys(c).sort();const max=Math.max(...Object.values(c));
+  $("years").innerHTML=ys.map(y=>`<button class="yr" type="button" data-y="${y}" aria-pressed="false" title="${y}: ${c[y]} documentos" aria-label="${y}, ${c[y]} documentos"><i style="height:${Math.max(2,Math.round(c[y]/max*100))}%"></i><b>${y}</b></button>`).join("");
+  const op=ys.slice().reverse().map(y=>`<option value="${y}">${y} (${c[y]})</option>`).join("");
+  $("fy1").innerHTML=`<option value="">Cualquiera</option>`+op;$("fy2").innerHTML=`<option value="">Cualquiera</option>`+op;
+  const yb=$("years");yb.scrollLeft=yb.scrollWidth;
+}
+function chips(){
+  const c=META.categorias.map(()=>0);D.forEach(d=>d.cat.forEach(i=>c[i]++));
+  $("chips").innerHTML=META.categorias.map((n,i)=>`<button type="button" class="chip2" data-i="${i}" data-s=""><span class="s" aria-hidden="true"></span>${esc(n)} <span class="k">${c[i].toLocaleString("es-CL")}</span></button>`).join("");
+  $("fc").innerHTML='<option value="">Todos</option>'+META.capitulos.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join("");
+}
+const CI=n=>META.categorias.indexOf(n);
+function preset(inc,exc){st.cat={};inc.forEach(n=>{const i=CI(n);if(i>-1)st.cat[i]="inc"});exc.forEach(n=>{const i=CI(n);if(i>-1)st.cat[i]="exc"});shown=25;render()}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.k);toast.k=setTimeout(()=>e.classList.remove("on"),1800)}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast("No se pudo copiar en este navegador")}}
+
+let tm;
+$("q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;shown=25;render()},150)});
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("years").addEventListener("click",e=>{const b=e.target.closest(".yr");if(!b)return;const y=b.dataset.y;if(st.y1===y&&st.y2===y){st.y1=st.y2=""}else{st.y1=st.y2=y}shown=25;render()});
+$("fy1").addEventListener("change",e=>{st.y1=e.target.value;if(st.y2&&st.y1&&st.y1>st.y2)st.y2=st.y1;shown=25;render()});
+$("fy2").addEventListener("change",e=>{st.y2=e.target.value;if(st.y1&&st.y2&&st.y2<st.y1)st.y1=st.y2;shown=25;render()});
+$("ft").addEventListener("change",e=>{st.t=e.target.value;shown=25;render()});
+$("fo").addEventListener("change",e=>{st.o=e.target.value;render()});
+$("reset").addEventListener("click",()=>{Object.assign(st,{q:"",y1:"",y2:"",t:"",o:"f",c:"",v:false,k:false,cat:{},f:""});$("fs").value="";$("q").value="";$("ft").value="";$("fo").value="f";$("fc").value="";$("fv").checked=false;$("fk").checked=false;shown=25;render()});
+$("more").addEventListener("click",()=>{shown+=25;render()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip2");if(!b)return;const i=b.dataset.i,s=st.cat[i]||"";const nx=s===""?"inc":s==="inc"?"exc":"";if(nx)st.cat[i]=nx;else delete st.cat[i];shown=25;render()});
+$("fc").addEventListener("change",e=>{st.c=e.target.value;shown=25;render()});
+$("fv").addEventListener("change",e=>{st.v=e.target.checked;shown=25;render()});
+$("fk").addEventListener("change",e=>{st.k=e.target.checked;shown=25;render()});
+$("fs").addEventListener("change",e=>{st.f=e.target.value;shown=25;render()});
+$("p1").addEventListener("click",()=>preset([],["Títulos y grados","Becas y beneficios estudiantiles","Sumarios, investigaciones y disciplina"]));
+$("p2").addEventListener("click",()=>preset(["Reglamentos, políticas y normas generales","Organización y estructura","Probidad, transparencia y lobby"],["Títulos y grados","Becas y beneficios estudiantiles","Sumarios, investigaciones y disciplina","Planes, programas y cursos","Admisión, cupos y vacantes"]));
+$("p0").addEventListener("click",()=>{st.cat={};shown=25;render()});
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)copy(b.dataset.c,"Cita copiada")});
+$("copycsv").addEventListener("click",()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[["Tipo","Número","Fecha","Materia","PDF","Ficha","Vigente","Temas"].join(",")].concat(cur.map(d=>[d.t,d.n,fdate(d.f),q(d.r),d.p?(/^https?:/.test(d.p)?d.p:FILES+d.p):"",d.q?q(FICHA+d.q):"",d.v===1?"Sí":d.v===0?"No":"",q(d.cat.map(i=>META.categorias[i]).join("; "))].join(",")));
+  copy(lines.join("\n"),cur.length.toLocaleString("es-CL")+" filas copiadas; pégalas en Excel o Sheets");
+});
+
+/* ---- Filtros activos (chips con ×) ---- */
+function activos(){
+  const a=[];
+  if(st.q.trim())a.push(["q","Búsqueda: «"+st.q.trim()+"»"]);
+  if(st.y1||st.y2)a.push(["y",st.y1&&st.y1===st.y2?"Año "+st.y1:"Años "+(st.y1||"…")+"–"+(st.y2||"…")]);
+  if(st.t)a.push(["t",TN[st.t]||st.t]);
+  if(st.c!=="")a.push(["c","Capítulo: "+META.capitulos[+st.c]]);
+  if(st.f)a.push(["f",st.f==="dpc"?"Fuente complementaria":"Buscador LEX"]);
+  if(st.v)a.push(["v","Solo vigentes"]);
+  if(st.k)a.push(["k","Solo links caídos"]);
+  for(const i in st.cat)a.push(["cat:"+i,(st.cat[i]==="inc"?"Tema: ":"Sin: ")+META.categorias[i]]);
+  $("activos").innerHTML=a.length?'<span class="lbl">Filtros activos:</span>'+a.map(([k,t])=>`<button type="button" class="fa" data-k="${esc(k)}" aria-label="Quitar filtro ${esc(t)}">${esc(t)}<b aria-hidden="true">×</b></button>`).join("")+(a.length>1?'<button type="button" class="linkbtn" data-k="todo">Quitar todos</button>':""):"";
+}
+$("activos").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+  if(k==="todo"){$("reset").click();return}
+  if(k==="q"){st.q="";$("q").value=""}else if(k==="y"){st.y1=st.y2=""}else if(k==="t"){st.t="";$("ft").value=""}else if(k==="c"){st.c="";$("fc").value=""}
+  else if(k==="f"){st.f="";$("fs").value=""}else if(k==="v"){st.v=false;$("fv").checked=false}else if(k==="k"){st.k=false;$("fk").checked=false}else if(k.startsWith("cat:"))delete st.cat[k.slice(4)];
+  shown=25;render();$("resultados").focus()});
+
+/* ---- Búsqueda en la dirección (para compartir) ---- */
+function urlGuardar(){
+  const p=new URLSearchParams();
+  if(st.q.trim())p.set("q",st.q.trim());if(st.y1)p.set("desde",st.y1);if(st.y2)p.set("hasta",st.y2);if(st.t)p.set("tipo",st.t);
+  if(st.c!=="")p.set("cap",st.c);if(st.f)p.set("fuente",st.f);if(st.o!=="f")p.set("orden",st.o);if(st.v)p.set("vigente","1");if(st.k)p.set("caidos","1");
+  const c=Object.entries(st.cat).map(([i,v])=>(v==="inc"?"+":"-")+i).join(",");if(c)p.set("temas",c);
+  const q=p.toString();try{history.replaceState(null,"",q?"?"+q:location.pathname)}catch(e){}
+}
+function urlLeer(){
+  const p=new URLSearchParams(location.search);if(![...p.keys()].some(k=>k!=="v"))return false;
+  st.q=p.get("q")||"";st.y1=p.get("desde")||"";st.y2=p.get("hasta")||"";st.t=p.get("tipo")||"";st.c=p.get("cap")||"";st.f=p.get("fuente")||"";st.o=p.get("orden")||"f";
+  st.v=p.get("vigente")==="1";st.k=p.get("caidos")==="1";st.cat={};(p.get("temas")||"").split(",").filter(Boolean).forEach(x=>{st.cat[x.slice(1)]=x[0]==="+"?"inc":"exc"});
+  $("q").value=st.q;$("ft").value=st.t;$("fc").value=st.c;$("fs").value=st.f;$("fo").value=st.o;$("fv").checked=st.v;$("fk").checked=st.k;return true;
+}
+
+/* ---- Exportar ---- */
+const exp=$("exp");
+document.addEventListener("click",e=>{if(exp.open&&!exp.contains(e.target))exp.open=false});
+exp.addEventListener("keydown",e=>{if(e.key==="Escape"){exp.open=false;exp.querySelector("summary").focus()}});
+$("share").addEventListener("click",()=>{exp.open=false;copy(location.href,"Enlace copiado: abre esta misma búsqueda")});
+$("print").addEventListener("click",()=>{exp.open=false;const prev=shown;shown=Math.min(cur.length,500);render();setTimeout(()=>{window.print();shown=prev;render()},300)});
+function filasExport(){return cur.map(d=>({"Tipo":TN[d.t]||d.t,"Número":typeof d.n==="number"?d.n:String(d.n),"Año":d.y?+d.y:"","Fecha":d.f&&d.f.length>4?fdate(d.f):"","Materia":d.r,"Temas":d.cat.map(i=>META.categorias[i]).join("; "),"Capítulo LEX":d.cap.map(i=>META.capitulos[i]).join("; "),"Vigente":d.v===1?"Sí":d.v===0?"No":"","Fuente":d.o?"Fuente complementaria (DPC)":"Buscador LEX","Estado del PDF":!d.p?(d.ac?"Solicitar copia a Archivo Central":"Sin PDF"):d.k?"Link caído en LEX":"Disponible","PDF":d.p?(/^https?:/.test(d.p)?d.p:FILES+d.p):"","Copia DPC":d.c||"","Ficha LEX":d.q?FICHA+d.q:""}))}
+function cargarXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,mal)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=mal;document.head.appendChild(s)})}
+$("xlsx").addEventListener("click",async()=>{
+  exp.open=false;if(!cur.length){toast("No hay resultados para exportar");return}
+  toast("Preparando Excel…");
+  try{await cargarXLSX()}catch(e){toast("No se pudo cargar el generador de Excel; usa «Copiar como tabla»");return}
+  const filas=filasExport(),ws=XLSX.utils.json_to_sheet(filas);
+  const cols=Object.keys(filas[0]);ws["!cols"]=cols.map(c=>({wch:{Materia:70,Temas:34,"Capítulo LEX":24,PDF:40,"Copia DPC":40,"Ficha LEX":40,Fuente:26,"Estado del PDF":26}[c]||10}));
+  ws["!autofilter"]={ref:ws["!ref"]};
+  ["PDF","Copia DPC","Ficha LEX"].forEach(h=>{const ci=cols.indexOf(h);filas.forEach((f,ri)=>{const a=XLSX.utils.encode_cell({r:ri+1,c:ci});if(f[h]&&ws[a])ws[a].l={Target:f[h]}})});
+  const crit=[["Normativa interna USACH – exportación de resultados"],["Fecha de exportación",new Date().toLocaleString("es-CL")],["Documentos",filas.length],["Filtros",($("activos").innerText||"Sin filtros").replace(/×/g,"").replace(/\s+/g," ").replace("Filtros activos:","").replace("Quitar todos","").trim()||"Sin filtros"],["Enlace a la búsqueda",location.href],["Fuente","Buscador LEX de Contraloría Universitaria USACH y fuente complementaria del Departamento de Promoción del Cumplimiento"]];
+  const wc=XLSX.utils.aoa_to_sheet(crit);wc["!cols"]=[{wch:24},{wch:100}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Resultados");XLSX.utils.book_append_sheet(wb,wc,"Criterios");
+  XLSX.writeFile(wb,"Normativa_USACH_"+new Date().toISOString().slice(0,10)+".xlsx");toast(filas.length.toLocaleString("es-CL")+" documentos exportados a Excel");
+});
+
+/* ---- Teclado, volver arriba y apariencia ---- */
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("q").focus()}});
+$("q").addEventListener("keydown",e=>{if(e.key==="Escape"&&e.target.value){e.target.value="";st.q="";shown=25;render()}});
+const tt=$("totop");addEventListener("scroll",()=>tt.classList.toggle("on",scrollY>900),{passive:true});
+tt.addEventListener("click",e=>{e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});$("q").focus({preventScroll:true})});
+function aplicarTema(v){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme}
+try{const t=localStorage.getItem("lex-tema")||"";$("tema").value=t;aplicarTema(t)}catch(e){}
+$("tema").addEventListener("change",e=>{aplicarTema(e.target.value);try{localStorage.setItem("lex-tema",e.target.value)}catch(x){}});
+
+async function load(url){
+  try{
+    let txt;const emb=!url&&document.getElementById("lexdata");
+    if(emb){txt=emb.textContent}else{
+    const res=await fetch(url||"data.json",{cache:"no-cache"});
+    const reader=res.body.getReader();let got=0,chunks=[];
+    for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;$("cnt").textContent="Cargando índice… "+Math.round(got/1024)+" KB"}
+    txt=new TextDecoder().decode(await new Blob(chunks).arrayBuffer());}
+    const J=JSON.parse(txt);META=J.meta;
+    D=J.docs.map(a=>({t:a[0],n:a[1],f:a[2],y:a[2]?a[2].slice(0,4):"",r:a[3],p:a[4],q:a[5],ac:a[6]===1,v:a[7],cap:a[8],cat:a[9],m:a[10]||"",o:a[11]===1,c:a[12]||"",k:a[13]===1,s:norm(a[1]+" "+a[3]+" "+(a[10]||""))}));
+    years();chips();if(window.innerWidth<700)$("temas").open=false;
+    try{const s=JSON.parse(localStorage.getItem("lex-f2")||"{}");if(s.t)st.t=s.t;if(s.o)st.o=s.o;if(s.c)st.c=s.c;st.v=!!s.v;if(s.cat)st.cat=s.cat;$("ft").value=st.t;$("fo").value=st.o;$("fc").value=st.c;$("fv").checked=st.v}catch(e){}
+    if(!url)urlLeer();
+    const conPdf=D.filter(d=>d.p).length;
+    $("upd").textContent=D.length.toLocaleString("es-CL")+" fichas indexadas · "+conPdf.toLocaleString("es-CL")+" con PDF · "+D.filter(d=>d.o||d.c).length.toLocaleString("es-CL")+" en fuente complementaria · "+D.filter(d=>d.k).length.toLocaleString("es-CL")+" links caídos · actualizado el "+META.actualizado;
+    render();
+  }catch(e){$("cnt").textContent="No se pudo cargar el índice. Recarga la página.";}
+}
+load();
+
+/* ---- Botón Actualizar: fuerza la lectura de la carpeta Drive ---- */
+const SYNC_URL=""; // servicio de un clic (Apps Script del DPC). Vacío = abre GitHub para iniciar la lectura.
+const REPO="__REPO__", API="https://api.github.com/repos/"+REPO;
+const WF_URL="https://github.com/"+REPO+"/actions/workflows/fuente-complementaria.yml";
+const sb=$("sync"), sm=$("syncmsg");
+const nDPC=()=>D.filter(d=>d.o||d.c).length;
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+function estado(run,msg){sb.classList.toggle("run",run);sb.disabled=run;sm.textContent=msg||"";}
+async function gh(path){const r=await fetch(API+path,{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json();}
+async function vigilar(t0,antes){
+  for(let i=0;i<40;i++){
+    await espera(i?12000:6000);
+    let run=null;
+    try{const j=await gh("/actions/workflows/fuente-complementaria.yml/runs?per_page=3");run=(j.workflow_runs||[]).find(x=>new Date(x.created_at).getTime()>=t0-60000)||null}catch(e){}
+    if(!run||run.status!=="completed"){estado(true,run?"Procesando archivos del Drive y publicando…":"Esperando que se inicie la lectura…");continue}
+    if(run.conclusion!=="success"){estado(false,"La lectura terminó con un error. Intenta de nuevo en unos minutos.");return}
+    estado(true,"Listo. Recargando el portal…");
+    try{sessionStorage.setItem("lex-sync-antes",String(antes))}catch(e){}
+    await espera(20000);location.reload();return;
+  }
+  estado(false,"La lectura está tardando más de lo habitual. Vuelve a revisar en unos minutos.");
+}
+try{const a=sessionStorage.getItem("lex-sync-antes");if(a!==null){sessionStorage.removeItem("lex-sync-antes");
+  const espBase=setInterval(()=>{if(!D.length)return;clearInterval(espBase);const dif=nDPC()-Number(a);
+  sm.textContent=dif>0?"Listo: "+dif.toLocaleString("es-CL")+" documento"+(dif===1?"":"s")+" nuevo"+(dif===1?"":"s")+" del Drive.":dif<0?"Listo: se retiraron "+(-dif)+" documentos que ya no están en el Drive.":"Listo: no había archivos nuevos en el Drive.";},300)}}catch(e){}
+sb.addEventListener("click",async()=>{
+  const t0=Date.now(), antes=nDPC();
+  if(SYNC_URL){
+    estado(true,"Leyendo el Drive…");
+    try{const r=await fetch(SYNC_URL,{cache:"no-store"});const j=await r.json();if(!j.ok&&j.estado!=="en_curso")throw new Error(j.estado)}
+    catch(e){estado(false,"No se pudo iniciar la lectura. Intenta de nuevo.");return}
+  }else{
+    window.open(WF_URL,"_blank","noopener");
+    estado(true,"En GitHub presiona «Run workflow». Este portal se actualizará solo al terminar.");
+  }
+  vigilar(t0,antes);
+});
+}
+</script>
+</body>
+</html>
