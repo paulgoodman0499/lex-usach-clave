@@ -1,0 +1,80 @@
+name: Publicar portal con clave
+# Arma el portal con el índice incrustado, lo cifra con la contraseña (secret PORTAL_PASSWORD)
+# y lo publica en GitHub Pages. Para CAMBIAR LA CONTRASEÑA: edita el secret y ejecuta este workflow.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # última versión, incluido lo que acaba de guardar el workflow que llama
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Generar índice del portal desde datos/lex.csv
+        run: python indexar_lex.py --modo excel
+
+      - name: Armar portal (índice incrustado)
+        run: python portal/construir_portal.py
+
+      - name: Verificar que la contraseña esté configurada
+        env:
+          STATICRYPT_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
+        run: |
+          if [ -z "$STATICRYPT_PASSWORD" ]; then
+            echo "::error::Falta el secret PORTAL_PASSWORD (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Cifrar portal con la contraseña
+        env:
+          STATICRYPT_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
+        run: |
+          npx --yes staticrypt@3.5.4 _site/index.html \
+            --salt 4ea1f1dbfbed0b2b9a6567c78ecae8cc \
+            --config false \
+            --remember 30 \
+            --short \
+            -d _publicar \
+            --template-title "Portal LEX USACH" \
+            --template-instructions "Acceso restringido al equipo. Ingresa la contraseña entregada por el Departamento de Promoción del Cumplimiento." \
+            --template-placeholder "Contraseña" \
+            --template-button "INGRESAR" \
+            --template-remember "Recordarme en este equipo (30 días)" \
+            --template-error "Contraseña incorrecta." \
+            --template-toggle-show "Mostrar contraseña" \
+            --template-toggle-hide "Ocultar contraseña" \
+            --template-color-primary "#E77500" \
+            --template-color-secondary "#394049"
+          test -s _publicar/index.html
+          if grep -q '"meta":' _publicar/index.html; then echo "::error::El portal quedó sin cifrar."; exit 1; fi
+          touch _publicar/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _publicar
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,87 @@
+name: Indexar LEX USACH
+# Actualiza el índice y los Excel; luego publica el portal cifrado (workflow publicar.yml).
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # todos los días 03:17 hora Chile (06:17 UTC): LEX + carpeta Drive del DPC
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "Tipo (RES, DEC, CIR, LEY, DFL; vacío = todos)"
+        required: false
+        default: ""
+      anio:
+        description: "Año a rastrear, ej. 2025 (vacío = todos los años)"
+        required: false
+        default: ""
+      barrido:
+        description: "¿Barrido de PDF no indexados del año indicado (o del actual si va vacío)? (si/no)"
+        required: false
+        default: "no"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: indexar-lex
+  cancel-in-progress: false
+
+jobs:
+  indexar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Índice LEX (incremental)
+        run: |
+          ARGS="--modo indice --pausa 0.5"
+          [ -n "${{ inputs.tipo }}" ] && ARGS="$ARGS --tipo ${{ inputs.tipo }}"
+          [ -n "${{ inputs.anio }}" ] && ARGS="$ARGS --anio ${{ inputs.anio }}"
+          python indexar_lex.py $ARGS
+
+      - name: Capítulos oficiales LEX y portal
+        run: python indexar_lex.py --modo capitulos --pausa 0.5
+
+      - name: Verificar enlaces PDF (marca links caídos)
+        run: python indexar_lex.py --modo verificar
+
+      - name: Archivo DPC (Google Drive) y portal
+        env:
+          DRIVE_FOLDER_ID: 1jWxeTJILvQk-MXrNn3IlDC8SEcmqrcRk
+        run: python indexar_lex.py --modo drive --pausa 0.5
+
+      - name: Barrido de PDF del año indicado (opcional)
+        if: ${{ inputs.barrido == 'si' }}
+        run: |
+          ANIO="${{ inputs.anio }}"
+          [ -z "$ANIO" ] && ANIO=$(date +%Y)
+          python indexar_lex.py --modo barrido --anio $ANIO --desde 1 --hasta 9999 --pausa 0.5 --leer-pdf
+
+      - name: Guardar resultados en el repositorio
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add datos/lex.csv salida/
+          git diff --cached --quiet || git commit -m "Actualiza índice LEX ($(date +%d-%m-%Y))"
+          git push
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LEX_USACH
+          path: salida/LEX_USACH*.xlsx
+          retention-days: 30
+
+  publicar:
+    needs: indexar
+    uses: ./.github/workflows/publicar.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

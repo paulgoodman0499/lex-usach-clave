@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+# Se generan en cada ejecución y NO se guardan en el repo (el portal se publica cifrado)
+docs/
+_site/
+_publicar/

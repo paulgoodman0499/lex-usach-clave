@@ -1,0 +1,56 @@
+name: Fuente complementaria (Drive DPC)
+# Lectura rápida de la carpeta Drive LEX_DPC: actualiza datos/lex.csv y, si hubo cambios
+# (o si se ejecutó a mano desde el botón del portal), vuelve a publicar el portal cifrado.
+
+on:
+  schedule:
+    - cron: "23 * * * *"   # cada hora, minuto 23
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: indexar-lex
+  cancel-in-progress: false
+
+jobs:
+  drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      cambios: ${{ steps.guardar.outputs.cambios }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Leer carpeta Drive y actualizar portal
+        env:
+          DRIVE_FOLDER_ID: 1jWxeTJILvQk-MXrNn3IlDC8SEcmqrcRk
+        run: python indexar_lex.py --modo drive --pausa 0.3
+
+      - name: Guardar cambios (solo si hay novedades)
+        id: guardar
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add datos/lex.csv
+          if git diff --cached --quiet; then echo "Sin cambios en la fuente complementaria."; echo "cambios=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "Fuente complementaria: actualiza portal ($(TZ=America/Santiago date '+%d-%m-%Y %H:%M'))"
+          git pull --rebase --autostash
+          git push
+          echo "cambios=si" >> "$GITHUB_OUTPUT"
+
+  publicar:
+    needs: drive
+    if: ${{ needs.drive.outputs.cambios == 'si' || github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/publicar.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
